@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Institute of Digital Risk (IDR)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@400;500;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-primary: #010101;
+            --bg-secondary: #0c0c0c;
+            --bg-glass: rgba(241, 241, 241, 0.05);
+            --text-primary: #f1f1f1;
+            --text-muted: rgba(241, 241, 241, 0.65);
+            --accent: #ee502c;
+            --functional-green: #28ab4f;
+            --border-color: rgba(241, 241, 241, 0.1);
+            
+            --font-head: 'Azeret Mono', monospace;
+            --font-body: 'Space Mono', monospace;
+            
+            --padding-x: 38px;
+        }
+
+        /* Reset & Base */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        html { scroll-behavior: smooth; }
+        
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: var(--font-body);
+            font-size: 14px;
+            line-height: 1.6;
+            overflow-x: hidden; /* Prevent horizontal scroll from marquee */
+        }
+
+        h1, h2, h3, h4 {
+            font-family: var(--font-head);
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+
+        p { color: var(--text-muted); margin-bottom: 1rem; }
+        a { text-decoration: none; color: inherit; transition: all 400ms ease; }
+
+        /* Typography Scaling */
+        h1 { font-size: clamp(2.5rem, 7vw, 4.15rem); line-height: 1.05; letter-spacing: -0.02em; margin-bottom: 1.5rem; }
+        h2 { font-size: clamp(2rem, 5vw, 2.5rem); line-height: 1.2; margin-bottom: 1rem; }
+        h3 { font-size: 1.2rem; margin-bottom: 0.5rem; color: var(--text-primary); }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px var(--padding-x);
+            background: rgba(1, 1, 1, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-family: var(--font-head);
+            font-weight: 700;
+            font-size: 1.1em;
+            letter-spacing: -0.02em;
+            z-index: 101; /* Keep above mobile menu */
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .glass-link {
+            padding: 6px 12px;
+            font-size: 0.85em;
+            background: rgba(1, 1, 1, 0.15);
+            border: 1px solid var(--border-color);
+            border-radius: 2px;
+            backdrop-filter: blur(7px);
+            text-transform: uppercase;
+        }
+
+        .glass-link:hover {
+            background: rgba(241, 241, 241, 0.1);
+            color: var(--accent);
+        }
+
+        /* Buttons */
+        .btn-primary, .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px 4px 4px 14px;
+            gap: 12px;
+            font-family: var(--font-body);
+            text-transform: uppercase;
+            font-size: 0.85em;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            border-radius: 2px;
+            border: none;
+            cursor: pointer;
+            transition: all 400ms ease;
+        }
+
+        .btn-primary { background: var(--accent); color: var(--text-primary); }
+        .btn-secondary { background: var(--text-primary); color: var(--bg-primary); }
+        
+        .btn-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(1, 1, 1, 0.2);
+            padding: 6px 8px;
+            border-radius: 2px;
+            transition: transform 400ms ease;
+        }
+        
+        .btn-secondary .btn-icon { background: rgba(0, 0, 0, 0.1); }
+
+        .btn-primary:hover .btn-icon, .btn-secondary:hover .btn-icon {
+            transform: translateX(4px) scale(1.05);
+        }
+
+        /* Layout & Sections */
+        section {
+            padding: 120px var(--padding-x);
+            position: relative;
+        }
+
+        /* Hero Section */
+        #hero {
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding-top: 8em;
+            padding-bottom: 4em;
+        }
+
+        .hero-content {
+            max-width: 900px;
+            z-index: 2;
+        }
+
+        .hero-content p {
+            font-size: clamp(1rem, 2vw, 1.15rem);
+            max-width: 600px;
+            margin-bottom: 2.5rem;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        /* Marquee Status Bar */
+        .status-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            border-top: 1px solid var(--border-color);
+            background: var(--bg-primary);
+            overflow: hidden;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            height: 40px;
+        }
+
+        .marquee {
+            display: inline-block;
+            font-size: 0.85em;
+            text-transform: uppercase;
+            color: var(--accent);
+            animation: scroll 25s linear infinite;
+        }
+        
+        .marquee span { padding: 0 20px; }
+
+        @keyframes scroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* Components */
+        .step-tag {
+            display: inline-block;
+            padding: 8px 12px;
+            border: 1px solid var(--accent);
+            border-radius: 2px;
+            margin-bottom: 24px;
+            font-size: 0.85em;
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        .glass-card {
+            background: var(--bg-glass);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 32px;
+            transition: border-color 400ms ease;
+        }
+
+        .glass-card:hover {
+            border-color: rgba(241, 241, 241, 0.3);
+        }
+
+        /* Grids & Layouts */
+        .split-layout {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 64px;
+            align-items: start;
+        }
+
+        .sticky-side {
+            position: sticky;
+            top: 120px;
+        }
+
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-top: 48px;
+        }
+
+        .bento-grid .glass-card {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        /* Timeline Pipeline */
+        .pipeline {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 32px;
+            padding-top: 24px;
+            border-top: 1px dashed var(--border-color);
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .pipeline-step {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85em;
+            text-transform: uppercase;
+            color: var(--text-primary);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--functional-green);
+            border-radius: 100%;
+            box-shadow: 0 0 10px var(--functional-green);
+        }
+
+        /* Forms */
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        input, textarea {
+            background: rgba(1, 1, 1, 0.5);
+            border: 1px solid var(--border-color);
+            padding: 16px;
+            color: var(--text-primary);
+            font-family: var(--font-body);
+            border-radius: 2px;
+            outline: none;
+            transition: border-color 0.3s;
+            width: 100%;
+        }
+
+        input:focus, textarea:focus { border-color: var(--accent); }
+        textarea { resize: vertical; min-height: 120px; }
+
+        .subscribe-form {
+            display: flex;
+            flex-direction: row;
+            gap: 8px;
+        }
+
+        .subscribe-form input {
+            background: var(--bg-primary);
+            border-color: transparent;
+            flex-grow: 1;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--accent);
+            color: var(--bg-primary);
+            padding: 80px var(--padding-x) 32px;
+            margin-top: 60px;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 64px;
+            margin-bottom: 64px;
+        }
+
+        footer h2, footer p { color: var(--bg-primary); }
+        
+        .footer-bottom {
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            border-top: 1px solid rgba(1, 1, 1, 0.2); 
+            padding-top: 24px; 
+            flex-wrap: wrap; 
+            gap: 24px;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 24px;
+            text-transform: uppercase;
+            font-size: 0.85em;
+            font-weight: 700;
+            flex-wrap: wrap;
+        }
+
+        /* ------------------------------------- */
+        /* RESPONSIVE MEDIA QUERIES              */
+        /* ------------------------------------- */
+
+        .menu-toggle { 
+            display: none; 
+            background: transparent; 
+            border: none; 
+            color: var(--text-primary); 
+            cursor: pointer; 
+            z-index: 101;
+        }
+
+        /* Tablet Breakpoint */
+        @media (max-width: 1024px) {
+            .split-layout { grid-template-columns: 1fr; gap: 48px; }
+            .sticky-side { position: relative; top: 0; }
+            .bento-grid { grid-template-columns: repeat(2, 1fr); }
+            
+            /* Reorder Community Section so text comes first on small screens */
+            #community .split-layout { display: flex; flex-direction: column-reverse; }
+        }
+
+        /* Mobile Breakpoint */
+        @media (max-width: 768px) {
+            :root { --padding-x: 20px; }
+            
+            section { padding: 80px var(--padding-x); }
+            #hero { padding-top: 100px; }
+            
+            .bento-grid { grid-template-columns: 1fr; }
+            .footer-grid { grid-template-columns: 1fr; gap: 40px; }
+            .subscribe-form { flex-direction: column; }
+            
+            .pipeline { flex-direction: column; align-items: flex-start; }
+
+            /* Mobile Navigation Implementation */
+            .menu-toggle { display: flex; align-items: center; }
+            
+            .nav-links {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100vh;
+                height: 100dvh;
+                background: var(--bg-primary);
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                gap: 32px;
+                padding: 20px;
+                opacity: 0;
+                visibility: hidden;
+                transition: all 0.4s ease;
+                transform: translateY(-20px);
+                z-index: 100;
+            }
+
+            .nav-links.active {
+                opacity: 1;
+                visibility: visible;
+                transform: translateY(0);
+            }
+
+            .nav-links .glass-link {
+                background: transparent;
+                border: none;
+                font-size: 1.5rem;
+            }
+
+            .nav-links .btn-primary {
+                margin-top: 24px;
+                font-size: 1.1rem;
+            }
+
+            /* Buttons full width on small mobile */
+            .btn-group { flex-direction: column; width: 100%; }
+            .btn-group .btn-primary, .btn-group .btn-secondary { width: 100%; justify-content: space-between; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="brand">
+            <!-- Icon Only Logo (SVG) -->
+            <svg width="24" height="24" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <polygon points="50,15 85,35 50,55 15,35" fill="#f1f1f1" />
+                <polygon points="15,35 50,55 50,90 15,70" fill="#ee502c" />
+                <polygon points="50,55 85,35 85,70 50,90" fill="#a5341a" />
+            </svg>
+            <span class="logo-text">IDR</span>
+        </div>
+        
+        <button class="menu-toggle" aria-label="Toggle Navigation">
+            <svg width="28" height="28" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path class="line1" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16"></path>
+                <path class="line2" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 12h16"></path>
+                <path class="line3" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 18h16"></path>
+            </svg>
+        </button>
+
+        <div class="nav-links">
+            <a href="#about" class="glass-link nav-item">About</a>
+            <a href="#pillars" class="glass-link nav-item">Pillars</a>
+            <a href="#community" class="glass-link nav-item">Community</a>
+            <a href="#contact" class="btn-primary nav-item">
+                Register Interest 
+                <span class="btn-icon">↘</span>
+            </a>
+        </div>
+    </nav>
+
+    <main>
+        <!-- Hero Section -->
+        <section id="hero">
+            <div class="hero-content">
+                <h1 class="decode-text">Advancing the Future</h1>
+                <h1 class="decode-text" style="color: var(--accent);">Of Digital Risk</h1>
+                <p>IDR trains and deploys digital risk practitioners, combining elite academic collaboration with proven industry practice in regulated environments.</p>
+                <div class="btn-group">
+                    <a href="#pillars" class="btn-primary">
+                        Explore Programs <span class="btn-icon">→</span>
+                    </a>
+                    <a href="#contact" class="btn-secondary">
+                        Hire Talent <span class="btn-icon">→</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="status-bar">
+                <div class="marquee">
+                    <span>TRAIN // HIRE // INNOVATE // DEPLOY // NIST // ISO 27001 // NIS2 // AI GOVERNANCE // SECURE PIPELINES // </span>
+                    <span>TRAIN // HIRE // INNOVATE // DEPLOY // NIST // ISO 27001 // NIS2 // AI GOVERNANCE // SECURE PIPELINES // </span>
+                </div>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section id="about">
+            <div class="split-layout">
+                <div class="sticky-side">
+                    <div class="step-tag">01. ABOUT IDR</div>
+                    <h2>Industry-Led <br>Deployment.</h2>
+                </div>
+                <div class="glass-card">
+                    <div class="pipeline-step" style="margin-bottom: 24px;">
+                        <div class="status-dot"></div> Output: Mission_Statement.log
+                    </div>
+                    <p>The Institute of Digital Risk (IDR) is an industry-led training and deployment institute dedicated to fulfilling digital, cyber, and technology risk roles in regulated, high-consequence environments.</p>
+                    <p>By forging strong partnerships with UK universities, we bridge the gap between cutting-edge academic insight and the practical demands of real-world enterprise projects, ensuring practitioners are prepared for modern AI and digital threats.</p>
+                    
+                    <div class="pipeline">
+                        <div class="pipeline-step">Train <span style="color:var(--accent)">→</span></div>
+                        <div class="pipeline-step">Hire <span style="color:var(--accent)">→</span></div>
+                        <div class="pipeline-step">Innovate <span style="color:var(--accent)">→</span></div>
+                        <div class="pipeline-step">Deploy <span class="status-dot"></span></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Service Pillars (Bento Grid) -->
+        <section id="pillars">
+            <div class="step-tag">02. CORE MODEL</div>
+            <h2>Service Pillars</h2>
+            
+            <div class="bento-grid">
+                <div class="glass-card">
+                    <h3>[01] Academy</h3>
+                    <p style="margin-top: 12px; flex-grow: 1;">Intensive training and specialized bootcamps designed to upskill students and current professionals in the latest cyber and risk methodologies.</p>
+                    <a href="#" style="color: var(--text-primary); font-size: 0.85em; text-transform: uppercase; margin-top: 16px; display: inline-block;">Learn More +</a>
+                </div>
+                
+                <div class="glass-card">
+                    <h3>[02] Innovation & Incubation</h3>
+                    <p style="margin-top: 12px; flex-grow: 1;">Developing proprietary IP, building future-state risk models, and establishing robust frameworks for AI governance and oversight.</p>
+                    <a href="#" style="color: var(--text-primary); font-size: 0.85em; text-transform: uppercase; margin-top: 16px; display: inline-block;">Learn More +</a>
+                </div>
+
+                <div class="glass-card">
+                    <h3>[03] Advisory Services</h3>
+                    <p style="margin-top: 12px; flex-grow: 1;">Assisting global organizations in the practical implementation of critical regulatory frameworks, including NIST, ISO 27001, and NIS2.</p>
+                    <a href="#" style="color: var(--text-primary); font-size: 0.85em; text-transform: uppercase; margin-top: 16px; display: inline-block;">Learn More +</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Community Section -->
+        <section id="community">
+            <div class="split-layout">
+                <div class="glass-card" style="border-color: var(--accent);">
+                    <svg width="64" height="64" viewBox="0 0 100 100" style="margin-bottom: 24px;">
+                        <circle cx="50" cy="50" r="48" fill="none" stroke="var(--border-color)" stroke-width="1" />
+                        <circle cx="50" cy="50" r="30" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 4" />
+                        <circle cx="50" cy="50" r="10" fill="var(--text-primary)" />
+                    </svg>
+                    <h3>Who We Serve</h3>
+                    <p style="margin-top: 16px;">Our community bridges academia and enterprise. We support ambitious students, early-career professionals, and established practitioners seeking rigorous upskilling.</p>
+                    <p>Our practitioners primarily operate within financial services, critical national infrastructure, and other sectors where digital and cyber risk governance is non-negotiable.</p>
+                </div>
+                <div class="sticky-side" style="padding-top: 24px;">
+                    <div class="step-tag">03. COMMUNITY</div>
+                    <h2>Building The <br>Next Generation.</h2>
+                    <ul style="list-style: none; margin-top: 24px; display: flex; flex-direction: column; gap: 16px; color: var(--text-muted);">
+                        <li style="display: flex; gap: 12px;"><span class="status-dot" style="margin-top: 6px;"></span> University Students</li>
+                        <li style="display: flex; gap: 12px;"><span class="status-dot" style="margin-top: 6px;"></span> Early-Career Analysts</li>
+                        <li style="display: flex; gap: 12px;"><span class="status-dot" style="margin-top: 6px;"></span> Financial Service Practitioners</li>
+                        <li style="display: flex; gap: 12px;"><span class="status-dot" style="margin-top: 6px;"></span> Infrastructure Defenders</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact / CTA Section -->
+        <section id="contact">
+            <div class="split-layout">
+                <div>
+                    <div class="step-tag">04. INITIALIZE</div>
+                    <h2>Register <br>Interest.</h2>
+                    <p>Enter your parameters to begin the pipeline.</p>
+                </div>
+                <div class="glass-card">
+                    <form action="#" method="POST">
+                        <input type="text" name="name" placeholder="YOUR NAME" required>
+                        <input type="email" name="email" placeholder="EMAIL ADDRESS" required>
+                        <textarea name="message" placeholder="ENTER YOUR MESSAGE OR QUERY" required></textarea>
+                        <button type="submit" class="btn-primary" style="justify-content: space-between;">
+                            Submit Request <span class="btn-icon">↗</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-grid">
+            <div>
+                <h2>Institute of<br>Digital Risk</h2>
+                <p style="margin-top: 16px; max-width: 300px;">Advancing the future of digital, cyber, and AI risk deployment.</p>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 24px;">
+                <p><strong>Initialize connection</strong></p>
+                <form class="subscribe-form">
+                    <input type="email" placeholder="EMAIL ADDRESS" required>
+                    <button type="submit" class="btn-secondary" style="justify-content: space-between; padding-right: 4px;">
+                        Subscribe <span class="btn-icon">→</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="brand" style="color: var(--bg-primary);">
+                <svg width="24" height="24" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <polygon points="50,15 85,35 50,55 15,35" fill="#010101" />
+                    <polygon points="15,35 50,55 50,90 15,70" fill="#f1f1f1" />
+                    <polygon points="50,55 85,35 85,70 50,90" fill="#010101" opacity="0.8" />
+                </svg>
+                IDR &copy; 2024
+            </div>
+            <div class="footer-links">
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms of Service</a>
+                <a href="#">LinkedIn</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Tech/Cyber Text Decode Effect on Load
+        document.addEventListener("DOMContentLoaded", () => {
+            const decodes = document.querySelectorAll('.decode-text');
+            const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*';
+            
+            decodes.forEach(el => {
+                const originalText = el.innerText;
+                el.innerHTML = '';
+                
+                // Wrap each letter in a span
+                [...originalText].forEach(char => {
+                    const span = document.createElement('span');
+                    span.innerHTML = char === ' ' ? '&nbsp;' : char;
+                    span.style.opacity = '0';
+                    span.dataset.char = char;
+                    el.appendChild(span);
+                });
+                
+                const spans = Array.from(el.querySelectorAll('span'));
+                
+                // Shuffle array for random appearance
+                const shuffled = [...spans].sort(() => Math.random() - 0.5);
+                
+                shuffled.forEach((span, index) => {
+                    setTimeout(() => {
+                        span.style.opacity = '1';
+                        // Add a quick flicker effect for cyber feel
+                        if(span.dataset.char !== ' ') {
+                            const tempChar = characters[Math.floor(Math.random() * characters.length)];
+                            span.innerText = tempChar;
+                            setTimeout(() => {
+                                span.innerText = span.dataset.char;
+                            }, 50);
+                        }
+                    }, index * 40); // 40ms stagger
+                });
+            });
+        });
+
+        // Mobile Navigation Toggle
+        const menuToggle = document.querySelector('.menu-toggle');
+        const navLinks = document.querySelector('.nav-links');
+        const navItems = document.querySelectorAll('.nav-item');
+        const body = document.body;
+
+        function toggleMenu() {
+            navLinks.classList.toggle('active');
+            // Toggle hamburger icon animation
+            const path1 = menuToggle.querySelector('.line1');
+            const path2 = menuToggle.querySelector('.line2');
+            const path3 = menuToggle.querySelector('.line3');
+            
+            if (navLinks.classList.contains('active')) {
+                path1.setAttribute('d', 'M6 18L18 6');
+                path2.setAttribute('opacity', '0');
+                path3.setAttribute('d', 'M6 6l12 12');
+                body.style.overflow = 'hidden'; // Prevent scrolling when menu is open
+            } else {
+                path1.setAttribute('d', 'M4 6h16');
+                path2.setAttribute('opacity', '1');
+                path3.setAttribute('d', 'M4 18h16');
+                body.style.overflow = 'auto'; // Restore scrolling
+            }
+        }
+
+        menuToggle.addEventListener('click', toggleMenu);
+
+        // Close mobile menu when a link is clicked
+        navItems.forEach(item => {
+            item.addEventListener('click', () => {
+                if (window.innerWidth <= 768) {
+                    toggleMenu();
+                }
+            });
+        });
+
+        // Handle window resize issues with mobile menu
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 768 && navLinks.classList.contains('active')) {
+                toggleMenu();
+            }
+        });
+    </script>
+</body>
+</html>
